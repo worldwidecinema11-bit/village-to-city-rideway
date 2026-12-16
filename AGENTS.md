@@ -45,3 +45,14 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Architecture
+
+- Money and ride state change only through Postgres `SECURITY DEFINER` functions (`request_ride`, `accept_ride`, `start_ride`, `complete_ride`, `admin_recharge_wallet`, …); tables `rides`, `drivers`, `wallet_transactions` grant only `SELECT` to the app. Why: fares, wallet balances and commission must not be writable from the browser.
+- All stored amounts are in the base currency (INR); convert for display with `useCurrency().money()`. Why: one ledger currency keeps wallet and commission maths exact.
+- `src/lib/fare.ts` mirrors the SQL fare and commission formulas for live estimates; change both together and keep `src/test/fare.test.ts` passing. Why: the estimate shown must equal what the database charges.
+- The ride start OTP lives in `ride_otps`, readable only by the customer; drivers verify it through `start_ride`. Why: the driver must never be able to read the code.
+- Admin access comes from `user_roles` via `has_role`; emails in `admin_emails` get the role at sign-up. Why: roles must not be client-editable.
+- Leaflet is browser-only: render maps through `components/MapView.tsx` (lazy + `ClientOnly`), never import `RouteMap` directly. Why: SSR evaluates imports.
+- Place search uses Photon and road distance uses OSRM (`src/lib/geo.ts`), both keyless public services. Why: worldwide coverage without API keys.
+- Signed-in data is read in the browser with `useQuery` + the Supabase client under RLS; only public data (pricing, settings) loads in route loaders. Why: SSR has no user session.

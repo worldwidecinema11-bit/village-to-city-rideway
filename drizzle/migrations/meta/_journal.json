@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797421829100,
+      "tag": "0000_village_to_city_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797421934612,
+      "tag": "0001_ride_start_result_and_sos_defaults",
+      "breakpoints": true
+    }
+  ]
+}
