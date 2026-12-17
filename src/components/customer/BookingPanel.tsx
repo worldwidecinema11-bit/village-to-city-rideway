@@ -214,7 +214,7 @@ export function BookingPanel() {
                   {seats} · {blurb}
                 </span>
                 <span className="mt-2 block font-display text-xl font-extrabold">
-                  {fare !== undefined ? money(fare) : row ? `${money(Number(row.per_km))}/km` : "—"}
+                  {fare !== undefined ? money(fare) : row ? `${money(row.per_km)}/km` : "—"}
                 </span>
               </button>
             );

@@ -8,7 +8,7 @@ export const settingsQuery = queryOptions({
   queryFn: async () => {
     const { data, error } = await supabase.from("app_settings").select("commission_percent, rates").single();
     if (error) throw error;
-    return { commissionPercent: Number(data.commission_percent), rates: parseRates(data.rates) };
+    return { commissionPercent: data.commission_percent, rates: parseRates(data.rates) };
   },
   staleTime: 60_000,
 });

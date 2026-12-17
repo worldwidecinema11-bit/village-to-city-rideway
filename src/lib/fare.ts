@@ -67,8 +67,9 @@ export interface LatLng {
   lng: number;
 }
 
+const rad = (d: number) => (d * Math.PI) / 180;
+
 export function haversineKm(a: LatLng, b: LatLng): number {
-  const rad = (d: number) => (d * Math.PI) / 180;
   const dLat = rad(b.lat - a.lat);
   const dLng = rad(b.lng - a.lng);
   const h =

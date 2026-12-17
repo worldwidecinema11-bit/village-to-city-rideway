@@ -70,7 +70,7 @@ function Index() {
                 <div>
                   <h2 className="text-xl font-extrabold">You have arrived</h2>
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    Please pay <strong className="text-foreground">{money(Number(ride.fare_base))}</strong> to your driver. Thank you for riding with
+                    Please pay <strong className="text-foreground">{money(ride.fare_base)}</strong> to your driver. Thank you for riding with
                     Village to City.
                   </p>
                   <Button

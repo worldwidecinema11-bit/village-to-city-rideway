@@ -156,7 +156,7 @@ export function ActiveRide({ ride }: { ride: Ride }) {
 
         {ride.status === "in_progress" && (
           <p className="mt-4 rounded-2xl bg-night/60 p-3 text-sm text-night-foreground/80">
-            You are on your way. Pay <strong className="text-primary-glow">{money(Number(ride.fare_base))}</strong> to your driver when you arrive.
+            You are on your way. Pay <strong className="text-primary-glow">{money(ride.fare_base)}</strong> to your driver when you arrive.
           </p>
         )}
       </div>
@@ -181,9 +181,9 @@ export function ActiveRide({ ride }: { ride: Ride }) {
         </dl>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-2 border-t pt-3">
           <p className="text-sm text-muted-foreground">
-            {modeName(ride.service_mode)} · {Number(ride.distance_km)} km
+            {modeName(ride.service_mode)} · {ride.distance_km} km
           </p>
-          <p className="font-display text-2xl font-extrabold">{money(Number(ride.fare_base))}</p>
+          <p className="font-display text-2xl font-extrabold">{money(ride.fare_base)}</p>
         </div>
       </div>
 

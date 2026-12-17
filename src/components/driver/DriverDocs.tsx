@@ -7,7 +7,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { DOCS, errorMessage, type DocType } from "@/lib/catalog";
 import { driverDocsQuery } from "@/lib/queries";
 
-const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_SIDE = 1600;
+
+/** Phone photos are large; shrink them so they upload quickly on village networks. */
+async function shrink(file: File): Promise<Blob> {
+  const image = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(image.width * scale);
+  canvas.height = Math.round(image.height * scale);
+  canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not read that photo"))), "image/jpeg", 0.85);
+  });
+}
 
 export function DriverDocs({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
@@ -17,13 +30,9 @@ export function DriverDocs({ userId }: { userId: string }) {
 
   const upload = useMutation({
     mutationFn: async ({ docType, file }: { docType: DocType; file: File }) => {
-      const isImage = file.type.startsWith("image/");
-      if (!isImage && file.type !== "application/pdf") throw new Error("Upload a photo or a PDF");
-      if (docType === "selfie" && !isImage) throw new Error("Your selfie must be a photo");
-      if (file.size > MAX_BYTES) throw new Error("That file is larger than 8 MB");
-      const extension = (file.name.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
-      const path = `${userId}/${docType}.${extension}`;
-      const stored = await supabase.storage.from("driver-docs").upload(path, file, { upsert: true, contentType: file.type });
+      if (!file.type.startsWith("image/")) throw new Error("Take or choose a photo of the document");
+      const path = `${userId}/${docType}.jpg`;
+      const stored = await supabase.storage.from("driver-docs").upload(path, await shrink(file), { upsert: true, contentType: "image/jpeg" });
       if (stored.error) throw stored.error;
       const { error } = await supabase
         .from("driver_documents")
@@ -68,8 +77,8 @@ export function DriverDocs({ userId }: { userId: string }) {
                   id={inputId}
                   type="file"
                   className="sr-only"
-                  accept={doc.id === "selfie" ? "image/*" : "image/*,application/pdf"}
-                  {...(doc.id === "selfie" ? { capture: "user" } : {})}
+                  accept="image/*"
+                  {...(doc.camera ? { capture: doc.camera } : {})}
                   disabled={busy}
                   onChange={(event) => {
                     const file = event.target.files?.[0];

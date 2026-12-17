@@ -46,6 +46,11 @@ function destination(next: string | null | undefined) {
   return "/";
 }
 
+const oauth = async (provider: "google" | "lovable") => {
+  const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth` });
+  if (result.error) toast.error(errorMessage(result.error, "Sign-in did not complete. Please try again"));
+};
+
 function AuthPage() {
   const { next } = Route.useSearch();
   const { user } = useAuth();
@@ -104,10 +109,6 @@ function AuthPage() {
     }
   };
 
-  const oauth = async (provider: "google" | "lovable") => {
-    const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth` });
-    if (result.error) toast.error(errorMessage(result.error, "Sign-in did not complete. Please try again"));
-  };
 
   const title = mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Welcome back";
 

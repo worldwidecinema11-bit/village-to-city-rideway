@@ -117,8 +117,8 @@ export function AdminOverview() {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-bold">{money(Number(ride.fare_base))}</p>
-                {ride.commission_amount !== null && <p className="text-[11px] text-success">+{money(Number(ride.commission_amount))}</p>}
+                <p className="text-sm font-bold">{money(ride.fare_base)}</p>
+                {ride.commission_amount !== null && <p className="text-[11px] text-success">+{money(ride.commission_amount)}</p>}
               </div>
             </li>
           ))}

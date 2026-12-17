@@ -1,8 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Bike, FileCheck2, PencilLine, Wallet } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
+import { DriverAgreement } from "@/components/driver/DriverAgreement";
 import { DriverDashboard } from "@/components/driver/DriverDashboard";
 import { DriverDocs } from "@/components/driver/DriverDocs";
 import { DriverSignupForm } from "@/components/driver/DriverSignupForm";
@@ -10,7 +12,8 @@ import { SignInCard } from "@/components/SignInCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { vehicleName } from "@/lib/catalog";
+import { supabase } from "@/integrations/supabase/client";
+import { errorMessage, vehicleName } from "@/lib/catalog";
 import { driverQuery } from "@/lib/queries";
 
 const TITLE = "Drive with Village to City — Earn with your Bike or Cab";
@@ -33,14 +36,26 @@ export const Route = createFileRoute("/driver")({
 
 const STEPS = [
   { icon: PencilLine, title: "Sign up", text: "Tell us about you and your bike or cab." },
-  { icon: FileCheck2, title: "Upload documents", text: "ID, licence, RC, insurance and a selfie." },
+  { icon: FileCheck2, title: "Upload documents and sign", text: "Aadhaar, one more ID, licence, RC, insurance, vehicle photo and selfie." },
   { icon: Wallet, title: "Go online and earn", text: "Keep your prepaid wallet topped up and accept rides." },
 ];
 
 function DriverPage() {
   const { user, loading } = useAuth();
   const [editing, setEditing] = useState(false);
+  const queryClient = useQueryClient();
   const driver = useQuery({ ...driverQuery(user?.id ?? ""), enabled: Boolean(user), refetchInterval: 15_000 });
+  const reopen = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("reopen_driver_application");
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Application reopened. Make your changes, then sign and submit again.");
+      await queryClient.invalidateQueries({ queryKey: ["driver"] });
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-6">
@@ -90,12 +105,23 @@ function DriverPage() {
           ) : (
             <>
               <p className="rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground">
-                {driver.data.status === "pending"
-                  ? "Upload all five documents. Our team reviews them and approves your account, usually within a day."
-                  : "Your application was not approved. Check your details and documents, then resubmit."}
+                {driver.data.submitted_at
+                  ? driver.data.status === "rejected"
+                    ? "Your application was not approved. Reopen it, fix your details or documents, then sign and submit again."
+                    : "Application submitted. Your documents are locked while our team reviews them, usually within a day."
+                  : "Upload every document, then sign the agreement and submit. Nothing is sent until you submit."}
               </p>
-              <DriverDocs userId={driver.data.user_id} />
-              {editing ? (
+              {driver.data.submitted_at ? (
+                <Button variant="outline" className="h-11 rounded-full" disabled={reopen.isPending} onClick={() => reopen.mutate()}>
+                  <PencilLine /> Reopen to change details or documents
+                </Button>
+              ) : (
+                <>
+                  <DriverDocs userId={driver.data.user_id} />
+                  <DriverAgreement userId={driver.data.user_id} />
+                </>
+              )}
+              {driver.data.submitted_at ? null : editing ? (
                 <DriverSignupForm existing={driver.data} onDone={() => setEditing(false)} />
               ) : (
                 <Button variant="outline" className="h-11 rounded-full" onClick={() => setEditing(true)}>

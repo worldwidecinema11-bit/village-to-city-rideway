@@ -20,6 +20,11 @@ function positive(value: string, label: string, allowZero = false): number {
   return n;
 }
 
+const submit = (run: () => void) => (event: FormEvent) => {
+  event.preventDefault();
+  run();
+};
+
 export function AdminPricing() {
   const queryClient = useQueryClient();
   const settings = useQuery(settingsQuery);
@@ -90,10 +95,6 @@ export function AdminPricing() {
     onError: (error) => toast.error(errorMessage(error)),
   });
 
-  const submit = (run: () => void) => (event: FormEvent) => {
-    event.preventDefault();
-    run();
-  };
   const percent = Number(commission);
 
   if (settings.isPending || pricing.isPending) return <div className="h-72 animate-pulse rounded-3xl bg-muted" />;

@@ -42,7 +42,7 @@ export function PlaceInput({ label, placeholder, value, onChange, tone = "pickup
     retry: false,
   });
 
-  const useMyLocation = async () => {
+  const locateMe = async () => {
     setLocating(true);
     try {
       const place = await reversePlace(await currentPosition());
@@ -71,9 +71,6 @@ export function PlaceInput({ label, placeholder, value, onChange, tone = "pickup
           placeholder={placeholder}
           autoComplete="off"
           maxLength={120}
-          role="combobox"
-          aria-expanded={searching}
-          aria-controls={`${id}-list`}
           className={`h-12 rounded-xl bg-card pl-9 text-base ${allowCurrentLocation ? "pr-12" : ""}`}
           onFocus={() => setOpen(true)}
           onBlur={() => window.setTimeout(() => setOpen(false), 150)}
@@ -86,7 +83,7 @@ export function PlaceInput({ label, placeholder, value, onChange, tone = "pickup
         {allowCurrentLocation && (
           <button
             type="button"
-            onClick={() => void useMyLocation()}
+            onClick={() => void locateMe()}
             disabled={locating}
             aria-label="Use my current location"
             className="absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-accent-foreground hover:bg-accent"
@@ -98,7 +95,7 @@ export function PlaceInput({ label, placeholder, value, onChange, tone = "pickup
       {searching && (
         <ul
           id={`${id}-list`}
-          role="listbox"
+          aria-label="Matching places"
           className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-auto rounded-xl border bg-popover p-1 shadow-card"
         >
           {results.isPending && (
@@ -115,7 +112,7 @@ export function PlaceInput({ label, placeholder, value, onChange, tone = "pickup
             </li>
           )}
           {results.data?.map((place) => (
-            <li key={`${place.lat},${place.lng}`} role="option" aria-selected="false">
+            <li key={`${place.lat},${place.lng}`}>
               <button
                 type="button"
                 className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-accent"

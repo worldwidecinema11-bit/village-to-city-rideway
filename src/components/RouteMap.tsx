@@ -37,6 +37,12 @@ export default function RouteMap({ pickup, drop, driver, path }: RouteMapProps) 
     };
   }, []);
 
+  const pickupLat = pickup?.lat;
+  const pickupLng = pickup?.lng;
+  const dropLat = drop?.lat;
+  const dropLng = drop?.lng;
+  const driverLat = driver?.lat;
+  const driverLng = driver?.lng;
   useEffect(() => {
     const instance = map.current;
     const group = layer.current;
@@ -48,22 +54,22 @@ export default function RouteMap({ pickup, drop, driver, path }: RouteMapProps) 
       L.polyline(path, { color, weight: 5, opacity: 0.85 }).addTo(group);
       points.push(...path);
     }
-    if (pickup) {
-      L.marker([pickup.lat, pickup.lng], { icon: pin("pickup") }).addTo(group);
-      points.push([pickup.lat, pickup.lng]);
+    if (pickupLat !== undefined && pickupLng !== undefined) {
+      L.marker([pickupLat, pickupLng], { icon: pin("pickup") }).addTo(group);
+      points.push([pickupLat, pickupLng]);
     }
-    if (drop) {
-      L.marker([drop.lat, drop.lng], { icon: pin("drop") }).addTo(group);
-      points.push([drop.lat, drop.lng]);
+    if (dropLat !== undefined && dropLng !== undefined) {
+      L.marker([dropLat, dropLng], { icon: pin("drop") }).addTo(group);
+      points.push([dropLat, dropLng]);
     }
-    if (driver) {
-      L.marker([driver.lat, driver.lng], { icon: pin("driver") }).addTo(group);
-      points.push([driver.lat, driver.lng]);
+    if (driverLat !== undefined && driverLng !== undefined) {
+      L.marker([driverLat, driverLng], { icon: pin("driver") }).addTo(group);
+      points.push([driverLat, driverLng]);
     }
     const first = points[0];
     if (points.length > 1) instance.fitBounds(L.latLngBounds(points), { padding: [28, 28], maxZoom: 15 });
     else if (first) instance.setView(first, 14);
-  }, [pickup?.lat, pickup?.lng, drop?.lat, drop?.lng, driver?.lat, driver?.lng, path]);
+  }, [pickupLat, pickupLng, dropLat, dropLng, driverLat, driverLng, path]);
 
   return <div ref={holder} className="size-full" />;
 }

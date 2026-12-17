@@ -60,7 +60,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     (next: Currency) => {
       setCurrencyState(next);
       window.localStorage.setItem(STORAGE_KEY, next);
-      if (userId) void supabase.from("profiles").update({ currency: next }).eq("id", userId).then();
+      if (userId) void supabase.from("profiles").update({ currency: next }).eq("id", userId).then(() => undefined);
     },
     [userId],
   );

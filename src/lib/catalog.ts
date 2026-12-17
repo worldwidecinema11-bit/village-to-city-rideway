@@ -48,12 +48,18 @@ export function isServiceMode(value: unknown): value is ServiceMode {
 export const vehicleName = (id: VehicleType) => VEHICLES.find((v) => v.id === id)?.name ?? id;
 export const modeName = (id: ServiceMode) => MODES.find((m) => m.id === id)?.name ?? id;
 
-export const DOCS: { id: DocType; name: string; hint: string }[] = [
-  { id: "government_id", name: "Government ID / Aadhaar", hint: "Front side, all corners visible" },
-  { id: "driving_license", name: "Driving Licence", hint: "Valid and not expired" },
+export const DOCS: { id: DocType; name: string; hint: string; optional?: boolean; camera?: "user" | "environment" }[] = [
+  { id: "aadhaar_front", name: "Aadhaar Card (front)", hint: "Mandatory. All corners visible" },
+  { id: "aadhaar_back", name: "Aadhaar Card (back)", hint: "Mandatory. Address side" },
+  { id: "pan_card", name: "PAN Card", hint: "Upload at least one of PAN, Ration Card or Passport", optional: true },
+  { id: "ration_card", name: "Ration Card", hint: "Upload at least one of PAN, Ration Card or Passport", optional: true },
+  { id: "passport", name: "Passport", hint: "Upload at least one of PAN, Ration Card or Passport", optional: true },
+  { id: "driving_license_front", name: "Driving Licence (front)", hint: "Valid and not expired" },
+  { id: "driving_license_back", name: "Driving Licence (back)", hint: "Shows vehicle classes" },
   { id: "vehicle_rc", name: "Vehicle RC", hint: "Registration certificate of your bike or cab" },
-  { id: "insurance", name: "Insurance", hint: "Current policy document" },
-  { id: "selfie", name: "Selfie", hint: "Clear face photo. Customers see this during a ride" },
+  { id: "insurance", name: "Vehicle Insurance", hint: "Current policy, dates visible" },
+  { id: "vehicle_photo", name: "Live vehicle photo", hint: "Take it now, number plate clearly visible", camera: "environment" },
+  { id: "selfie", name: "Live selfie", hint: "Take it now. Customers see this during a ride", camera: "user" },
 ];
 
 export function errorMessage(error: unknown, fallback = "Something went wrong. Please try again"): string {

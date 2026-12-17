@@ -31,7 +31,7 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
   const [driverSafe, setDriverSafe] = useState(false);
   const [passengerSafe, setPassengerSafe] = useState(false);
   const bike = ride.vehicle_type === "bike";
-  const fare = Number(ride.fare_base);
+  const fare = ride.fare_base;
   const commission = commissionFor(fare, commissionPercent);
 
   // Send this phone's position while the ride is live, so the customer and shared-trip viewers can follow it.
@@ -45,7 +45,7 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
         lastSent.current = now;
         void supabase
           .rpc("update_ride_location", { _ride: ride.id, _lat: position.coords.latitude, _lng: position.coords.longitude })
-          .then();
+          .then(() => undefined);
       },
       () => undefined,
       { enableHighAccuracy: true, maximumAge: 5000 },
@@ -129,7 +129,7 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
             <span className="truncate">{ride.customer_name || "Customer"}</span>
           </h2>
           <p className="text-sm text-night-foreground/70">
-            {modeName(ride.service_mode)} · {Number(ride.distance_km)} km
+            {modeName(ride.service_mode)} · {ride.distance_km} km
           </p>
         </div>
         <div className="text-right">

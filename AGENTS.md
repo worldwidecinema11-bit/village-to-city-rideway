@@ -56,3 +56,5 @@ Common findings:
 - Leaflet is browser-only: render maps through `components/MapView.tsx` (lazy + `ClientOnly`), never import `RouteMap` directly. Why: SSR evaluates imports.
 - Place search uses Photon and road distance uses OSRM (`src/lib/geo.ts`), both keyless public services. Why: worldwide coverage without API keys.
 - Signed-in data is read in the browser with `useQuery` + the Supabase client under RLS; only public data (pricing, settings) loads in route loaders. Why: SSR has no user session.
+- Driver documents are images only, locked by a trigger and storage policies once `drivers.submitted_at` is set or the driver is approved; drivers call `reopen_driver_application` to change them. Why: files must not be swapped after they were checked.
+- A ride's commission is fixed in `complete_ride` and moves only when payment is confirmed (`confirm_cash_payment` for cash). Why: online payments split at the gateway, so the wallet is charged only for cash.

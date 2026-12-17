@@ -15,7 +15,7 @@ export function DriverDashboard({ driver }: { driver: Driver }) {
   const queryClient = useQueryClient();
   const settings = useQuery(settingsQuery);
   const commissionPercent = settings.data?.commissionPercent ?? 15;
-  const balance = Number(driver.wallet_balance);
+  const balance = driver.wallet_balance;
 
   const ride = useQuery({
     queryKey: ["driver-ride", driver.user_id],
@@ -90,6 +90,7 @@ export function DriverDashboard({ driver }: { driver: Driver }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <label
           htmlFor="online-toggle"
+          aria-label={driver.is_online ? "Online. Switch off to stop receiving rides" : "Offline. Switch on to receive rides"}
           className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl p-5 shadow-card ${
             driver.is_online ? "bg-success text-success-foreground" : "border bg-card"
           }`}
@@ -141,12 +142,12 @@ export function DriverDashboard({ driver }: { driver: Driver }) {
                       <p className="mt-1 truncate text-sm font-semibold">{request.pickup_address}</p>
                       <p className="truncate text-sm text-muted-foreground">→ {request.drop_address}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {Number(request.distance_km)} km trip · pickup {Number(request.pickup_distance_km)} km from your base
+                        {request.distance_km} km trip · pickup {request.pickup_distance_km} km from your base
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-display text-xl font-extrabold">{money(Number(request.fare_base))}</p>
-                      <p className="text-[11px] text-muted-foreground">−{money(Number(request.commission_estimate))} commission</p>
+                      <p className="font-display text-xl font-extrabold">{money(request.fare_base)}</p>
+                      <p className="text-[11px] text-muted-foreground">−{money(request.commission_estimate)} commission</p>
                     </div>
                   </div>
                   <Button
@@ -167,7 +168,7 @@ export function DriverDashboard({ driver }: { driver: Driver }) {
         {history.data?.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No wallet activity yet.</p>}
         <ul className="mt-3 divide-y">
           {history.data?.map((tx) => {
-            const amount = Number(tx.amount);
+            const amount = tx.amount;
             return (
               <li key={tx.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5">
                 <span className={`flex size-9 items-center justify-center rounded-full ${amount >= 0 ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive"}`}>
@@ -184,7 +185,7 @@ export function DriverDashboard({ driver }: { driver: Driver }) {
                     {amount >= 0 ? "+" : "−"}
                     {money(Math.abs(amount))}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">Balance {money(Number(tx.balance_after))}</p>
+                  <p className="text-[11px] text-muted-foreground">Balance {money(tx.balance_after)}</p>
                 </div>
               </li>
             );

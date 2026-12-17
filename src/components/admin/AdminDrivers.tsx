@@ -35,7 +35,7 @@ function DriverCard({ driver }: { driver: Driver }) {
       return entries;
     },
   });
-  const allDocs = docs.data?.length === DOCS.length;
+  const allDocs = Boolean(driver.submitted_at);
 
   const refresh = async () => {
     await Promise.all([
@@ -98,6 +98,22 @@ function DriverCard({ driver }: { driver: Driver }) {
       </button>
       {open && (
         <div className="grid gap-4 border-t p-4">
+          <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+            {[
+              ["Father's name", driver.father_name],
+              ["Date of birth", driver.date_of_birth ?? ""],
+              ["Address", [driver.village_city, driver.district, driver.state, driver.pincode].filter(Boolean).join(", ")],
+              ["Emergency contact", driver.emergency_contact],
+              ["UPI ID", driver.upi_id],
+              ["Bank account", [driver.bank_account, driver.bank_ifsc].filter(Boolean).join(" · ")],
+              ["Agreement signed", driver.agreement_signed_at ? new Date(driver.agreement_signed_at).toLocaleString() : "Not signed"],
+            ].map(([label, value]) => (
+              <div key={label} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-2">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-medium break-words">{value || "—"}</dd>
+              </div>
+            ))}
+          </dl>
           <p className="text-sm text-muted-foreground">
             Phone {driver.phone}
             {driver.vehicle_model ? ` · ${driver.vehicle_model}` : ""} · joined {new Date(driver.created_at).toLocaleDateString()}
@@ -152,12 +168,12 @@ function DriverCard({ driver }: { driver: Driver }) {
               </Button>
             )}
             {!allDocs && driver.status !== "approved" && (
-              <p className="basis-full text-xs text-muted-foreground">Approval unlocks once all five documents are uploaded.</p>
+              <p className="basis-full text-xs text-muted-foreground">Approval unlocks once the driver uploads every document and signs the agreement.</p>
             )}
           </div>
           <form onSubmit={submitRecharge} className="rounded-2xl bg-secondary p-4">
             <p className="inline-flex items-center gap-1.5 text-sm font-semibold">
-              <Wallet className="size-4" aria-hidden="true" /> Wallet balance: {money(Number(driver.wallet_balance))}
+              <Wallet className="size-4" aria-hidden="true" /> Wallet balance: {money(driver.wallet_balance)}
             </p>
             <div className="mt-3 grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)_auto]">
               <Input

@@ -37,7 +37,7 @@ export function RideHistory({ userId }: { userId: string }) {
                 {vehicleName(ride.vehicle_type)} · {new Date(ride.created_at).toLocaleDateString()} · {LABEL[ride.status]}
               </p>
             </div>
-            <p className="font-display text-base font-bold">{money(Number(ride.fare_base))}</p>
+            <p className="font-display text-base font-bold">{money(ride.fare_base)}</p>
           </li>
         ))}
       </ul>
