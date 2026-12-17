@@ -16,6 +16,16 @@ const schema = z.object({
   phone: z.string().trim().regex(/^\+?[0-9 -]{6,20}$/, "Enter a valid phone number"),
   plate: z.string().trim().min(3, "Enter your vehicle plate number").max(20),
   model: z.string().trim().max(60),
+  fatherName: z.string().trim().min(2, "Enter your father's name").max(100),
+  dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter your date of birth"),
+  emergency: z.string().trim().regex(/^\+?[0-9 -]{6,20}$/, "Enter a valid emergency family contact number"),
+  villageCity: z.string().trim().min(2, "Enter your village or city").max(100),
+  district: z.string().trim().min(2, "Enter your district").max(100),
+  region: z.string().trim().min(2, "Enter your state").max(100),
+  pincode: z.string().trim().regex(/^[A-Za-z0-9 -]{3,10}$/, "Enter a valid pincode"),
+  upi: z.string().trim().max(100),
+  bankAccount: z.string().trim().max(40),
+  ifsc: z.string().trim().max(15),
 });
 
 export function DriverSignupForm({ existing, onDone }: { existing?: Driver; onDone?: () => void }) {
@@ -25,6 +35,16 @@ export function DriverSignupForm({ existing, onDone }: { existing?: Driver; onDo
   const [vehicle, setVehicle] = useState<VehicleType>(existing?.vehicle_type ?? "bike");
   const [plate, setPlate] = useState(existing?.vehicle_plate ?? "");
   const [model, setModel] = useState(existing?.vehicle_model ?? "");
+  const [fatherName, setFatherName] = useState(existing?.father_name ?? "");
+  const [dob, setDob] = useState(existing?.date_of_birth ?? "");
+  const [emergency, setEmergency] = useState(existing?.emergency_contact ?? "");
+  const [villageCity, setVillageCity] = useState(existing?.village_city ?? "");
+  const [district, setDistrict] = useState(existing?.district ?? "");
+  const [region, setRegion] = useState(existing?.state ?? "");
+  const [pincode, setPincode] = useState(existing?.pincode ?? "");
+  const [upi, setUpi] = useState(existing?.upi_id ?? "");
+  const [bankAccount, setBankAccount] = useState(existing?.bank_account ?? "");
+  const [ifsc, setIfsc] = useState(existing?.bank_ifsc ?? "");
   const [areaKind, setAreaKind] = useState(existing?.area_kind === "city" ? "city" : "village");
   const [base, setBase] = useState<Place | null>(
     existing ? { label: existing.base_address, lat: existing.base_lat, lng: existing.base_lng } : null,
@@ -32,12 +52,23 @@ export function DriverSignupForm({ existing, onDone }: { existing?: Driver; onDo
 
   const save = useMutation({
     mutationFn: async () => {
-      const parsed = schema.safeParse({ fullName, phone, plate, model });
+      const parsed = schema.safeParse({ fullName, phone, plate, model, fatherName, dob, emergency, villageCity, district, region, pincode, upi, bankAccount, ifsc });
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Check your details");
       if (!base) throw new Error("Choose your village or city from the list");
+      if (!parsed.data.upi && !parsed.data.bankAccount) throw new Error("Enter your UPI ID or your bank account");
       const { error } = await supabase.rpc("register_driver", {
         _full_name: parsed.data.fullName,
         _phone: parsed.data.phone,
+        _father_name: parsed.data.fatherName,
+        _date_of_birth: parsed.data.dob,
+        _emergency_contact: parsed.data.emergency,
+        _village_city: parsed.data.villageCity,
+        _district: parsed.data.district,
+        _state: parsed.data.region,
+        _pincode: parsed.data.pincode,
+        _upi_id: parsed.data.upi,
+        _bank_account: parsed.data.bankAccount,
+        _bank_ifsc: parsed.data.ifsc,
         _vehicle_type: vehicle,
         _vehicle_plate: parsed.data.plate,
         _vehicle_model: parsed.data.model,
@@ -73,6 +104,54 @@ export function DriverSignupForm({ existing, onDone }: { existing?: Driver; onDo
           <Input id="d-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} autoComplete="tel" placeholder="+91 98765 43210" required className="h-11" />
         </div>
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-1.5">
+          <Label htmlFor="d-father">Father's name</Label>
+          <Input id="d-father" value={fatherName} onChange={(e) => setFatherName(e.target.value)} maxLength={100} required className="h-11" />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="d-dob">Date of birth</Label>
+          <Input id="d-dob" type="date" value={dob} onChange={(e) => setDob(e.target.value)} autoComplete="bday" required className="h-11" />
+        </div>
+        <div className="grid gap-1.5 sm:col-span-2">
+          <Label htmlFor="d-emergency">Emergency family contact number</Label>
+          <Input id="d-emergency" type="tel" value={emergency} onChange={(e) => setEmergency(e.target.value)} maxLength={20} placeholder="A family member's phone" required className="h-11" />
+        </div>
+      </div>
+      <fieldset className="grid gap-4 sm:grid-cols-2">
+        <legend className="mb-1.5 text-sm font-medium">Permanent address</legend>
+        <div className="grid gap-1.5">
+          <Label htmlFor="d-village">Village / city</Label>
+          <Input id="d-village" value={villageCity} onChange={(e) => setVillageCity(e.target.value)} maxLength={100} required className="h-11" />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="d-district">District</Label>
+          <Input id="d-district" value={district} onChange={(e) => setDistrict(e.target.value)} maxLength={100} required className="h-11" />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="d-state">State</Label>
+          <Input id="d-state" value={region} onChange={(e) => setRegion(e.target.value)} maxLength={100} autoComplete="address-level1" required className="h-11" />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="d-pincode">Pincode</Label>
+          <Input id="d-pincode" value={pincode} onChange={(e) => setPincode(e.target.value)} maxLength={10} inputMode="numeric" autoComplete="postal-code" required className="h-11" />
+        </div>
+      </fieldset>
+      <fieldset className="grid gap-4 sm:grid-cols-3">
+        <legend className="mb-1.5 text-sm font-medium">Where we pay you: UPI ID or bank account</legend>
+        <div className="grid gap-1.5">
+          <Label htmlFor="d-upi">UPI ID</Label>
+          <Input id="d-upi" value={upi} onChange={(e) => setUpi(e.target.value)} maxLength={100} placeholder="name@bank" className="h-11" />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="d-account">Bank account number</Label>
+          <Input id="d-account" value={bankAccount} onChange={(e) => setBankAccount(e.target.value)} maxLength={40} inputMode="numeric" className="h-11" />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="d-ifsc">IFSC / bank code</Label>
+          <Input id="d-ifsc" value={ifsc} onChange={(e) => setIfsc(e.target.value)} maxLength={15} className="h-11 uppercase" />
+        </div>
+      </fieldset>
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium">Your vehicle</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

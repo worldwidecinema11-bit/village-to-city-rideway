@@ -28,6 +28,9 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
   const { money } = useCurrency();
   const queryClient = useQueryClient();
   const [otp, setOtp] = useState("");
+  const [driverSafe, setDriverSafe] = useState(false);
+  const [passengerSafe, setPassengerSafe] = useState(false);
+  const bike = ride.vehicle_type === "bike";
   const fare = Number(ride.fare_base);
   const commission = commissionFor(fare, commissionPercent);
 
@@ -61,6 +64,8 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
 
   const start = useMutation({
     mutationFn: async () => {
+      const safety = await supabase.rpc("confirm_ride_safety", { _ride: ride.id, _driver_ok: driverSafe, _passenger_ok: passengerSafe });
+      if (safety.error) throw safety.error;
       const { data, error } = await supabase.rpc("start_ride", { _ride: ride.id, _otp: otp });
       if (error) throw error;
       if (!data) throw new Error("Wrong code. Ask the customer to read it again");
@@ -81,7 +86,7 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
       if (error) throw error;
     },
     onSuccess: async () => {
-      toast.success(`Ride completed. ${money(commission)} commission was deducted from your wallet.`);
+      toast.success("Ride completed. Now collect the payment.");
       await refresh();
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -99,13 +104,26 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
     onError: (error) => toast.error(errorMessage(error)),
   });
 
+  const paidCash = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("confirm_cash_payment", { _ride: ride.id });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success(`Payment confirmed. ${money(commission)} commission was deducted from your wallet.`);
+      await refresh();
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+
   const accepted = ride.status === "accepted";
+  const awaitingPayment = ride.status === "completed";
 
   return (
     <section className="rounded-3xl bg-night-gradient p-5 text-night-foreground shadow-card">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary-glow">{accepted ? "Go to pickup" : "Trip in progress"}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-primary-glow">{accepted ? "Go to pickup" : awaitingPayment ? "Collect payment" : "Trip in progress"}</p>
           <h2 className="mt-1 flex items-center gap-2 text-xl font-extrabold">
             <UserRound className="size-5 shrink-0" aria-hidden="true" />
             <span className="truncate">{ride.customer_name || "Customer"}</span>
@@ -143,6 +161,18 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
 
       {accepted ? (
         <div className="mt-5">
+          <fieldset className="mb-5 grid gap-2 rounded-2xl bg-night/60 p-3 text-sm">
+            <legend className="sr-only">Safety checklist</legend>
+            <p className="font-semibold">Safety first: tick both before you start</p>
+            <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5">
+              <input type="checkbox" checked={driverSafe} onChange={(e) => setDriverSafe(e.target.checked)} className="size-5 accent-primary" />
+              <span>{bike ? "I am wearing my helmet" : "I am wearing my seatbelt"}</span>
+            </label>
+            <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5">
+              <input type="checkbox" checked={passengerSafe} onChange={(e) => setPassengerSafe(e.target.checked)} className="size-5 accent-primary" />
+              <span>{bike ? "My passenger is wearing the second helmet" : "All passengers are wearing seatbelts"}</span>
+            </label>
+          </fieldset>
           <p className="text-center text-sm font-semibold">Enter the customer's 4-digit ride start OTP</p>
           <div className="mt-3 flex justify-center">
             <InputOTP maxLength={4} value={otp} onChange={(value) => setOtp(value.replace(/\D/g, ""))} inputMode="numeric" aria-label="Ride start OTP">
@@ -154,7 +184,7 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
             </InputOTP>
           </div>
           <Button
-            disabled={otp.length !== 4 || start.isPending}
+            disabled={!driverSafe || !passengerSafe || otp.length !== 4 || start.isPending}
             onClick={() => start.mutate()}
             className="mt-4 h-12 w-full rounded-full bg-sunrise text-base font-bold text-primary-foreground shadow-glow hover:opacity-90"
           >
@@ -169,10 +199,23 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
             I can't take this ride
           </Button>
         </div>
+      ) : awaitingPayment ? (
+        <div className="mt-5">
+          <p className="text-center text-sm text-night-foreground/80">
+            Collect {money(fare)} in cash. {money(commission)} commission then comes out of your wallet and you keep {money(fare - commission)}.
+          </p>
+          <Button
+            disabled={paidCash.isPending}
+            onClick={() => paidCash.mutate()}
+            className="mt-3 h-12 w-full rounded-full bg-sunrise text-base font-bold text-primary-foreground shadow-glow hover:opacity-90"
+          >
+            {paidCash.isPending ? "Confirming…" : "Customer paid in cash"}
+          </Button>
+        </div>
       ) : (
         <div className="mt-5">
           <p className="text-center text-xs text-night-foreground/60">
-            {commissionPercent}% commission ({money(commission)}) comes out of your wallet when you complete the ride. You keep{" "}
+            {commissionPercent}% commission ({money(commission)}) comes out of your wallet when the payment is confirmed. You keep{" "}
             {money(fare - commission)}.
           </p>
           <AlertDialog>

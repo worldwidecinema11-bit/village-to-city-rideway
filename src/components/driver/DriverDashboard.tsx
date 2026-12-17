@@ -25,7 +25,7 @@ export function DriverDashboard({ driver }: { driver: Driver }) {
         .from("rides")
         .select("*")
         .eq("driver_id", driver.user_id)
-        .in("status", ["accepted", "in_progress"])
+        .or("status.in.(accepted,in_progress),and(status.eq.completed,payment_status.eq.unpaid)")
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -116,7 +116,7 @@ export function DriverDashboard({ driver }: { driver: Driver }) {
           <p className="mt-1 text-xs text-night-foreground/60">
             {balance <= 0
               ? "Your wallet is empty. Ask the admin for a recharge to go online."
-              : `${commissionPercent}% commission is deducted here after each completed ride.`}
+              : `${commissionPercent}% commission is deducted here after each paid ride.`}
           </p>
         </div>
       </div>

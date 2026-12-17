@@ -35,6 +35,7 @@ export function BookingPanel() {
   const [pickup, setPickup] = useState<Place | null>(null);
   const [drop, setDrop] = useState<Place | null>(null);
   const [restored, setRestored] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   // Keep the trip while the visitor signs in.
   useEffect(() => {
@@ -78,6 +79,9 @@ export function BookingPanel() {
   const book = useMutation({
     mutationFn: async () => {
       if (!pickup || !drop || distanceKm === undefined) throw new Error("Choose pickup and drop locations");
+      if (!agreed) throw new Error("Please agree to the Terms & Safety Rules first");
+      const terms = await supabase.rpc("accept_customer_terms");
+      if (terms.error) throw terms.error;
       const { error } = await supabase.rpc("request_ride", {
         _mode: mode,
         _vehicle: vehicle,
@@ -219,6 +223,12 @@ export function BookingPanel() {
       </div>
 
       <div className="sticky bottom-24 z-20 rounded-3xl bg-night p-4 text-night-foreground shadow-card sm:static">
+        {user && (
+          <label className="mb-3 grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 text-sm">
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-5 accent-primary" />
+            <span>I agree to Terms &amp; Safety Rules: helmet or seatbelt on every ride, share the OTP only with my driver, and pay the full fare.</span>
+          </label>
+        )}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-night-foreground/60">Fare estimate</p>
@@ -231,7 +241,7 @@ export function BookingPanel() {
           </div>
           {user ? (
             <Button
-              disabled={!ready || book.isPending}
+              disabled={!ready || !agreed || book.isPending}
               onClick={() => book.mutate()}
               className="h-13 rounded-full bg-sunrise px-6 py-3.5 text-base font-bold text-primary-foreground shadow-glow hover:opacity-90"
             >
