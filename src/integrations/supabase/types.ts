@@ -74,57 +74,135 @@ export type Database = {
         }
         Relationships: []
       }
+      driver_verifications: {
+        Row: {
+          checked_at: string
+          checks: NonNullable<Json>
+          driver_id: string
+          reasons: NonNullable<Json>
+          result: string
+          summary: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          checks?: NonNullable<Json>
+          driver_id: string
+          reasons?: NonNullable<Json>
+          result: string
+          summary?: string
+        }
+        Update: {
+          checked_at?: string
+          checks?: NonNullable<Json>
+          driver_id?: string
+          reasons?: NonNullable<Json>
+          result?: string
+          summary?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_verifications_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: true
+            referencedRelation: "drivers"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       drivers: {
         Row: {
+          agreement_signature_path: string | null
+          agreement_signed_at: string | null
+          agreement_version: string | null
           area_kind: string
+          bank_account: string
+          bank_ifsc: string
           base_address: string
           base_lat: number
           base_lng: number
           created_at: string
+          date_of_birth: string | null
+          district: string
+          emergency_contact: string
+          father_name: string
           full_name: string
           is_online: boolean
           phone: string
+          pincode: string
           reviewed_at: string | null
+          state: string
           status: Database["public"]["Enums"]["driver_status"]
+          submitted_at: string | null
+          upi_id: string
           user_id: string
           vehicle_model: string
           vehicle_plate: string
           vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+          village_city: string
           wallet_balance: number
         }
         ComputedFields: never
         Insert: {
+          agreement_signature_path?: string | null
+          agreement_signed_at?: string | null
+          agreement_version?: string | null
           area_kind: string
+          bank_account?: string
+          bank_ifsc?: string
           base_address: string
           base_lat: number
           base_lng: number
           created_at?: string
+          date_of_birth?: string | null
+          district?: string
+          emergency_contact?: string
+          father_name?: string
           full_name: string
           is_online?: boolean
           phone: string
+          pincode?: string
           reviewed_at?: string | null
+          state?: string
           status?: Database["public"]["Enums"]["driver_status"]
+          submitted_at?: string | null
+          upi_id?: string
           user_id: string
           vehicle_model?: string
           vehicle_plate: string
           vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+          village_city?: string
           wallet_balance?: number
         }
         Update: {
+          agreement_signature_path?: string | null
+          agreement_signed_at?: string | null
+          agreement_version?: string | null
           area_kind?: string
+          bank_account?: string
+          bank_ifsc?: string
           base_address?: string
           base_lat?: number
           base_lng?: number
           created_at?: string
+          date_of_birth?: string | null
+          district?: string
+          emergency_contact?: string
+          father_name?: string
           full_name?: string
           is_online?: boolean
           phone?: string
+          pincode?: string
           reviewed_at?: string | null
+          state?: string
           status?: Database["public"]["Enums"]["driver_status"]
+          submitted_at?: string | null
+          upi_id?: string
           user_id?: string
           vehicle_model?: string
           vehicle_plate?: string
           vehicle_type?: Database["public"]["Enums"]["vehicle_type"]
+          village_city?: string
           wallet_balance?: number
         }
         Relationships: []
@@ -136,6 +214,7 @@ export type Database = {
           full_name: string
           id: string
           phone: string
+          terms_accepted_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -144,6 +223,7 @@ export type Database = {
           full_name?: string
           id: string
           phone?: string
+          terms_accepted_at?: string | null
         }
         Update: {
           created_at?: string
@@ -151,6 +231,7 @@ export type Database = {
           full_name?: string
           id?: string
           phone?: string
+          terms_accepted_at?: string | null
         }
         Relationships: []
       }
@@ -184,6 +265,61 @@ export type Database = {
           },
         ]
       }
+      ride_reviews: {
+        Row: {
+          company_comment: string
+          company_rating: number
+          created_at: string
+          customer_id: string
+          customer_name: string
+          driver_comment: string
+          driver_id: string
+          driver_rating: number
+          hidden: boolean
+          ride_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_comment?: string
+          company_rating: number
+          created_at?: string
+          customer_id: string
+          customer_name?: string
+          driver_comment?: string
+          driver_id: string
+          driver_rating: number
+          hidden?: boolean
+          ride_id: string
+        }
+        Update: {
+          company_comment?: string
+          company_rating?: number
+          created_at?: string
+          customer_id?: string
+          customer_name?: string
+          driver_comment?: string
+          driver_id?: string
+          driver_rating?: number
+          hidden?: boolean
+          ride_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_reviews_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "ride_reviews_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: true
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rides: {
         Row: {
           accepted_at: string | null
@@ -206,9 +342,13 @@ export type Database = {
           fare_base: number
           fare_display: number
           id: string
+          paid_at: string | null
+          payment_method: string | null
+          payment_status: string
           pickup_address: string
           pickup_lat: number
           pickup_lng: number
+          safety_confirmed_at: string | null
           service_mode: Database["public"]["Enums"]["service_mode"]
           share_token: string
           started_at: string | null
@@ -237,9 +377,13 @@ export type Database = {
           fare_base: number
           fare_display: number
           id?: string
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_status?: string
           pickup_address: string
           pickup_lat: number
           pickup_lng: number
+          safety_confirmed_at?: string | null
           service_mode: Database["public"]["Enums"]["service_mode"]
           share_token?: string
           started_at?: string | null
@@ -267,9 +411,13 @@ export type Database = {
           fare_base?: number
           fare_display?: number
           id?: string
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_status?: string
           pickup_address?: string
           pickup_lat?: number
           pickup_lng?: number
+          safety_confirmed_at?: string | null
           service_mode?: Database["public"]["Enums"]["service_mode"]
           share_token?: string
           started_at?: string | null
@@ -414,6 +562,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_customer_terms: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       accept_ride: { Args: { _ride: string }; Returns: undefined }
       admin_recharge_wallet: {
         Args: { _amount: number; _driver: string; _note: string }
@@ -429,6 +581,11 @@ export type Database = {
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       cancel_ride: { Args: { _ride: string }; Returns: undefined }
       complete_ride: { Args: { _ride: string }; Returns: undefined }
+      confirm_cash_payment: { Args: { _ride: string }; Returns: undefined }
+      confirm_ride_safety: {
+        Args: { _driver_ok: boolean; _passenger_ok: boolean; _ride: string }
+        Returns: undefined
+      }
       get_ride_driver: {
         Args: { _ride: string }
         Returns: {
@@ -487,6 +644,7 @@ export type Database = {
           service_mode: Database["public"]["Enums"]["service_mode"]
         }[]
       }
+      public_reviews: { Args: Record<PropertyKey, never>; Returns: Json }
       raise_sos: {
         Args: { _lat?: number; _lng?: number; _ride?: string }
         Returns: undefined
@@ -494,15 +652,29 @@ export type Database = {
       register_driver: {
         Args: {
           _area_kind: string
+          _bank_account: string
+          _bank_ifsc: string
           _base_address: string
           _base_lat: number
           _base_lng: number
+          _date_of_birth: string
+          _district: string
+          _emergency_contact: string
+          _father_name: string
           _full_name: string
           _phone: string
+          _pincode: string
+          _state: string
+          _upi_id: string
           _vehicle_model: string
           _vehicle_plate: string
           _vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+          _village_city: string
         }
+        Returns: undefined
+      }
+      reopen_driver_application: {
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
       request_ride: {
@@ -522,6 +694,20 @@ export type Database = {
       }
       set_driver_online: { Args: { _online: boolean }; Returns: undefined }
       start_ride: { Args: { _otp: string; _ride: string }; Returns: boolean }
+      submit_driver_application: {
+        Args: { _agreement_version: string; _signature_path: string }
+        Returns: undefined
+      }
+      submit_ride_review: {
+        Args: {
+          _company_comment: string
+          _company_rating: number
+          _driver_comment: string
+          _driver_rating: number
+          _ride: string
+        }
+        Returns: undefined
+      }
       update_ride_location: {
         Args: { _lat: number; _lng: number; _ride: string }
         Returns: undefined
