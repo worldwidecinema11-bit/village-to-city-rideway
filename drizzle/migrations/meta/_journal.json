@@ -15,6 +15,13 @@
       "when": 1797421934612,
       "tag": "0001_ride_start_result_and_sos_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797470993865,
+      "tag": "0002_driver_document_kinds",
+      "breakpoints": true
     }
   ]
 }

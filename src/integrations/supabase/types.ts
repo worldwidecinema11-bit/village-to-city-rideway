@@ -535,6 +535,14 @@ export type Database = {
         | "vehicle_rc"
         | "insurance"
         | "selfie"
+        | "aadhaar_front"
+        | "aadhaar_back"
+        | "pan_card"
+        | "ration_card"
+        | "passport"
+        | "driving_license_front"
+        | "driving_license_back"
+        | "vehicle_photo"
       driver_status: "pending" | "approved" | "rejected"
       ride_status:
         | "requested"
@@ -678,6 +686,14 @@ export const Constants = {
         "vehicle_rc",
         "insurance",
         "selfie",
+        "aadhaar_front",
+        "aadhaar_back",
+        "pan_card",
+        "ration_card",
+        "passport",
+        "driving_license_front",
+        "driving_license_back",
+        "vehicle_photo",
       ],
       driver_status: ["pending", "approved", "rejected"],
       ride_status: [
