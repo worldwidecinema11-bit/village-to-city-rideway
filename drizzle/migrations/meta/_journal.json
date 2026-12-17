@@ -29,6 +29,13 @@
       "when": 1797471440307,
       "tag": "0003_verification_safety_payment_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797478020607,
+      "tag": "0004_she_ride_women_safety",
+      "breakpoints": true
     }
   ]
 }

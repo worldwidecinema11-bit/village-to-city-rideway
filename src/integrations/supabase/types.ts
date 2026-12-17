@@ -127,6 +127,7 @@ export type Database = {
           emergency_contact: string
           father_name: string
           full_name: string
+          gender: string | null
           is_online: boolean
           phone: string
           pincode: string
@@ -141,6 +142,7 @@ export type Database = {
           vehicle_type: Database["public"]["Enums"]["vehicle_type"]
           village_city: string
           wallet_balance: number
+          women_passengers_only: boolean
         }
         ComputedFields: never
         Insert: {
@@ -159,6 +161,7 @@ export type Database = {
           emergency_contact?: string
           father_name?: string
           full_name: string
+          gender?: string | null
           is_online?: boolean
           phone: string
           pincode?: string
@@ -173,6 +176,7 @@ export type Database = {
           vehicle_type: Database["public"]["Enums"]["vehicle_type"]
           village_city?: string
           wallet_balance?: number
+          women_passengers_only?: boolean
         }
         Update: {
           agreement_signature_path?: string | null
@@ -190,6 +194,7 @@ export type Database = {
           emergency_contact?: string
           father_name?: string
           full_name?: string
+          gender?: string | null
           is_online?: boolean
           phone?: string
           pincode?: string
@@ -204,6 +209,7 @@ export type Database = {
           vehicle_type?: Database["public"]["Enums"]["vehicle_type"]
           village_city?: string
           wallet_balance?: number
+          women_passengers_only?: boolean
         }
         Relationships: []
       }
@@ -212,6 +218,7 @@ export type Database = {
           created_at: string
           currency: string
           full_name: string
+          gender: string | null
           id: string
           phone: string
           terms_accepted_at: string | null
@@ -221,6 +228,7 @@ export type Database = {
           created_at?: string
           currency?: string
           full_name?: string
+          gender?: string | null
           id: string
           phone?: string
           terms_accepted_at?: string | null
@@ -229,6 +237,7 @@ export type Database = {
           created_at?: string
           currency?: string
           full_name?: string
+          gender?: string | null
           id?: string
           phone?: string
           terms_accepted_at?: string | null
@@ -354,6 +363,7 @@ export type Database = {
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
           vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+          women_only: boolean
         }
         ComputedFields: never
         Insert: {
@@ -389,6 +399,7 @@ export type Database = {
           started_at?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
           vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+          women_only?: boolean
         }
         Update: {
           accepted_at?: string | null
@@ -423,6 +434,7 @@ export type Database = {
           started_at?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
           vehicle_type?: Database["public"]["Enums"]["vehicle_type"]
+          women_only?: boolean
         }
         Relationships: []
       }
@@ -595,6 +607,7 @@ export type Database = {
           vehicle_model: string
           vehicle_plate: string
           vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+          verified_female: boolean
         }[]
       }
       get_shared_trip: {
@@ -642,6 +655,7 @@ export type Database = {
           pickup_address: string
           pickup_distance_km: number
           service_mode: Database["public"]["Enums"]["service_mode"]
+          women_only: boolean
         }[]
       }
       public_reviews: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -662,6 +676,7 @@ export type Database = {
           _emergency_contact: string
           _father_name: string
           _full_name: string
+          _gender?: string
           _phone: string
           _pincode: string
           _state: string
@@ -689,10 +704,12 @@ export type Database = {
           _pickup_lat: number
           _pickup_lng: number
           _vehicle: Database["public"]["Enums"]["vehicle_type"]
+          _women_only?: boolean
         }
         Returns: string
       }
       set_driver_online: { Args: { _online: boolean }; Returns: undefined }
+      set_driver_women_only: { Args: { _on: boolean }; Returns: undefined }
       start_ride: { Args: { _otp: string; _ride: string }; Returns: boolean }
       submit_driver_application: {
         Args: { _agreement_version: string; _signature_path: string }
