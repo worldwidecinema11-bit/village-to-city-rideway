@@ -129,6 +129,9 @@ export type Database = {
           full_name: string
           gender: string | null
           is_online: boolean
+          last_lat: number | null
+          last_lng: number | null
+          last_loc_at: string | null
           phone: string
           pincode: string
           reviewed_at: string | null
@@ -163,6 +166,9 @@ export type Database = {
           full_name: string
           gender?: string | null
           is_online?: boolean
+          last_lat?: number | null
+          last_lng?: number | null
+          last_loc_at?: string | null
           phone: string
           pincode?: string
           reviewed_at?: string | null
@@ -196,6 +202,9 @@ export type Database = {
           full_name?: string
           gender?: string | null
           is_online?: boolean
+          last_lat?: number | null
+          last_lng?: number | null
+          last_loc_at?: string | null
           phone?: string
           pincode?: string
           reviewed_at?: string | null
@@ -339,6 +348,7 @@ export type Database = {
           currency: string
           customer_id: string
           customer_name: string
+          declined_driver_ids: string[]
           distance_km: number
           driver_earnings: number | null
           driver_id: string | null
@@ -351,6 +361,7 @@ export type Database = {
           fare_base: number
           fare_display: number
           id: string
+          matched_auto: boolean
           paid_at: string | null
           payment_method: string | null
           payment_status: string
@@ -375,6 +386,7 @@ export type Database = {
           currency?: string
           customer_id: string
           customer_name?: string
+          declined_driver_ids?: string[]
           distance_km: number
           driver_earnings?: number | null
           driver_id?: string | null
@@ -387,6 +399,7 @@ export type Database = {
           fare_base: number
           fare_display: number
           id?: string
+          matched_auto?: boolean
           paid_at?: string | null
           payment_method?: string | null
           payment_status?: string
@@ -410,6 +423,7 @@ export type Database = {
           currency?: string
           customer_id?: string
           customer_name?: string
+          declined_driver_ids?: string[]
           distance_km?: number
           driver_earnings?: number | null
           driver_id?: string | null
@@ -422,6 +436,7 @@ export type Database = {
           fare_base?: number
           fare_display?: number
           id?: string
+          matched_auto?: boolean
           paid_at?: string | null
           payment_method?: string | null
           payment_status?: string
@@ -658,6 +673,7 @@ export type Database = {
           women_only: boolean
         }[]
       }
+      match_ride: { Args: { _ride: string }; Returns: string }
       public_reviews: { Args: Record<PropertyKey, never>; Returns: Json }
       raise_sos: {
         Args: { _lat?: number; _lng?: number; _ride?: string }
@@ -723,6 +739,10 @@ export type Database = {
           _driver_rating: number
           _ride: string
         }
+        Returns: undefined
+      }
+      update_driver_location: {
+        Args: { _lat: number; _lng: number }
         Returns: undefined
       }
       update_ride_location: {
