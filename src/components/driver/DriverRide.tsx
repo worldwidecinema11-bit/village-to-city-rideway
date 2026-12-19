@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Navigation, UserRound } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
+import { SheBadge } from "@/components/SheBadge";
 import { SosButton } from "@/components/SosButton";
 import {
   AlertDialog,
@@ -33,25 +34,6 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
   const bike = ride.vehicle_type === "bike";
   const fare = ride.fare_base;
   const commission = commissionFor(fare, commissionPercent);
-
-  // Send this phone's position while the ride is live, so the customer and shared-trip viewers can follow it.
-  const lastSent = useRef(0);
-  useEffect(() => {
-    if (!("geolocation" in navigator)) return;
-    const watch = navigator.geolocation.watchPosition(
-      (position) => {
-        const now = Date.now();
-        if (now - lastSent.current < 8000) return;
-        lastSent.current = now;
-        void supabase
-          .rpc("update_ride_location", { _ride: ride.id, _lat: position.coords.latitude, _lng: position.coords.longitude })
-          .then(() => undefined);
-      },
-      () => undefined,
-      { enableHighAccuracy: true, maximumAge: 5000 },
-    );
-    return () => navigator.geolocation.clearWatch(watch);
-  }, [ride.id]);
 
   const refresh = async () => {
     await Promise.all([
@@ -98,7 +80,7 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
       if (error) throw error;
     },
     onSuccess: async () => {
-      toast.success("Ride released to other drivers.");
+      toast.success("Ride passed to the next nearest driver.");
       await refresh();
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -131,6 +113,7 @@ export function DriverRide({ ride, commissionPercent }: { ride: Ride; commission
           <p className="text-sm text-night-foreground/70">
             {modeName(ride.service_mode)} · {ride.distance_km} km
           </p>
+          {ride.women_only && <SheBadge className="mt-1.5">Women Driver Only ride</SheBadge>}
         </div>
         <div className="text-right">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-night-foreground/50">Collect</p>

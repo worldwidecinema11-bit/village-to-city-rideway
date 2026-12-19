@@ -24,14 +24,17 @@ const statsSchema = z.object({
   drivers_online: num,
   wallet_total: num,
   sos_open: num,
+  drivers_female_verified: num,
+  women_rides_completed: num,
+  women_rides_active: num,
 });
 
 const chartConfig = { commission: { label: "Commission", color: "var(--chart-1)" } } satisfies ChartConfig;
 const STATUS = { requested: "Requested", accepted: "Driver assigned", in_progress: "On trip", completed: "Completed", cancelled: "Cancelled" };
 
-function Stat({ label, value, hint, tone = "card" }: { label: string; value: string; hint?: string; tone?: "card" | "night" | "sun" }) {
+function Stat({ label, value, hint, tone = "card" }: { label: string; value: string; hint?: string; tone?: "card" | "night" | "sun" | "she" }) {
   const toneClass =
-    tone === "night" ? "bg-night-gradient text-night-foreground" : tone === "sun" ? "bg-sunrise text-primary-foreground" : "border bg-card";
+    tone === "night" ? "bg-night-gradient text-night-foreground" : tone === "sun" ? "bg-sunrise text-primary-foreground" : tone === "she" ? "bg-she-gradient text-she-foreground" : "border bg-card";
   return (
     <div className={`rounded-2xl p-4 shadow-card ${toneClass}`}>
       <p className="text-xs font-semibold uppercase tracking-wide opacity-70">{label}</p>
@@ -82,6 +85,14 @@ export function AdminOverview() {
         </div>
         <Stat tone="sun" label="Village revenue" value={money(s.village_revenue)} hint="Local + village-to-city" />
         <Stat label="City revenue" value={money(s.city_revenue)} hint="Big city metro rides" />
+        <div className="col-span-2">
+          <Stat
+            tone="she"
+            label="Women Safety Rides"
+            value={String(s.women_rides_completed)}
+            hint={`Completed She-Rides · ${s.women_rides_active} live now · ${s.drivers_female_verified} verified female drivers`}
+          />
+        </div>
         <Stat label="Completed rides" value={String(s.rides_completed)} hint={`${s.rides_cancelled} cancelled`} />
         <Stat label="Live rides" value={String(s.rides_active)} />
         <Stat label="Drivers approved" value={`${s.drivers_approved} / ${s.drivers_total}`} hint={`${s.drivers_online} online now`} />

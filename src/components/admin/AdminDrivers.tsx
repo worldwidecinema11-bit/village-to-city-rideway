@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, ExternalLink, Search, Wallet, X } from "lucide-react";
+import { Check, ChevronDown, ExternalLink, Search, ShieldCheck, Wallet, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { SheBadge } from "@/components/SheBadge";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,6 +90,7 @@ function DriverCard({ driver }: { driver: Driver }) {
       >
         <span className="min-w-0">
           <span className="block truncate font-display text-base font-bold">{driver.full_name}</span>
+          {driver.gender === "female" && <SheBadge className="my-0.5">{driver.status === "approved" ? "Verified Female Driver" : "Female · not yet verified"}</SheBadge>}
           <span className="block truncate text-xs text-muted-foreground">
             {vehicleName(driver.vehicle_type)} · {driver.vehicle_plate} · {driver.area_kind === "village" ? "Village" : "City"} · {driver.base_address}
           </span>
@@ -100,6 +102,8 @@ function DriverCard({ driver }: { driver: Driver }) {
         <div className="grid gap-4 border-t p-4">
           <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
             {[
+              ["Gender", driver.gender === "female" ? "Female" : driver.gender === "male" ? "Male" : "Not given"],
+              ["Women passengers only", driver.women_passengers_only ? "Yes" : "No"],
               ["Father's name", driver.father_name],
               ["Date of birth", driver.date_of_birth ?? ""],
               ["Address", [driver.village_city, driver.district, driver.state, driver.pincode].filter(Boolean).join(", ")],
@@ -203,6 +207,7 @@ function DriverCard({ driver }: { driver: Driver }) {
 
 export function AdminDrivers() {
   const [filter, setFilter] = useState<DriverStatus | "all">("pending");
+  const [femaleOnly, setFemaleOnly] = useState(false);
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
   useEffect(() => {
@@ -211,11 +216,12 @@ export function AdminDrivers() {
   }, [text]);
 
   const drivers = useQuery({
-    queryKey: ["admin-drivers", filter, search],
+    queryKey: ["admin-drivers", filter, search, femaleOnly],
     refetchInterval: 30_000,
     queryFn: async () => {
       let query = supabase.from("drivers").select("*").order("created_at", { ascending: false }).limit(50);
       if (filter !== "all") query = query.eq("status", filter);
+      if (femaleOnly) query = query.eq("gender", "female");
       if (search) query = query.ilike("full_name", `%${search.replace(/[%_,()]/g, "")}%`);
       const { data, error } = await query;
       if (error) throw error;
@@ -245,11 +251,21 @@ export function AdminDrivers() {
           <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Search driver name" aria-label="Search driver name" maxLength={60} className="h-10 rounded-full bg-card pl-9" />
         </div>
       </div>
+      <button
+        type="button"
+        aria-pressed={femaleOnly}
+        onClick={() => setFemaleOnly(!femaleOnly)}
+        className={`inline-flex h-10 items-center gap-1.5 justify-self-start rounded-full border-2 border-she px-4 text-sm font-bold ${
+          femaleOnly ? "bg-she-gradient text-she-foreground" : "bg-card text-she"
+        }`}
+      >
+        <ShieldCheck className="size-4" aria-hidden="true" /> Female Drivers
+      </button>
       {drivers.isPending && <div className="h-40 animate-pulse rounded-3xl bg-muted" />}
       {drivers.isError && <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">Could not load drivers.</p>}
       {drivers.data?.length === 0 && (
         <p className="rounded-3xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-          {filter === "pending" ? "No drivers are waiting for approval." : "No drivers found."}
+          {femaleOnly ? "No female drivers in this list." : filter === "pending" ? "No drivers are waiting for approval." : "No drivers found."}
         </p>
       )}
       <ul className="grid gap-3">{drivers.data?.map((driver) => <DriverCard key={driver.user_id} driver={driver} />)}</ul>

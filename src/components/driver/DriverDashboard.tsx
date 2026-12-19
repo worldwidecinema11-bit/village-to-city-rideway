@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, MapPinOff, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
+import { SheBadge } from "@/components/SheBadge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useCurrency } from "@/hooks/use-currency";
+import { useDriverBroadcast } from "@/hooks/use-driver-broadcast";
 import { supabase } from "@/integrations/supabase/client";
 import { errorMessage, modeName, type Driver } from "@/lib/catalog";
 import { settingsQuery } from "@/lib/queries";
@@ -55,6 +57,22 @@ export function DriverDashboard({ driver }: { driver: Driver }) {
       if (error) throw error;
       return data;
     },
+  });
+
+  const liveRide = ride.data?.status === "accepted" || ride.data?.status === "in_progress";
+  const locationBlocked = useDriverBroadcast(driver.is_online || liveRide);
+
+  const womenOnly = useMutation({
+    mutationFn: async (on: boolean) => {
+      const { error } = await supabase.rpc("set_driver_women_only", { _on: on });
+      if (error) throw error;
+      return on;
+    },
+    onSuccess: async (on) => {
+      toast.success(on ? "You will now receive rides from women passengers only." : "You will now receive rides from all passengers.");
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["driver"] }), queryClient.invalidateQueries({ queryKey: ["open-requests"] })]);
+    },
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   const toggle = useMutation({
@@ -122,15 +140,46 @@ export function DriverDashboard({ driver }: { driver: Driver }) {
         </div>
       </div>
 
+      {locationBlocked && (
+        <p role="alert" className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 rounded-2xl bg-destructive/10 p-4 text-sm font-medium text-destructive">
+          <MapPinOff className="size-5" aria-hidden="true" />
+          Location is switched off. Allow location for this site so customers can see how far away you are and you get the nearest rides.
+        </p>
+      )}
+
+      {driver.gender === "female" && (
+        <label
+          htmlFor="women-only-toggle"
+          aria-label="Accept Women Passengers Only"
+          className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl border-2 border-she p-5 shadow-card ${
+            driver.women_passengers_only ? "bg-she-gradient text-she-foreground" : "bg-card"
+          }`}
+        >
+          <span>
+            <span className="block font-display text-lg font-extrabold">Accept Women Passengers Only</span>
+            <span className={`block text-sm ${driver.women_passengers_only ? "text-she-foreground/85" : "text-muted-foreground"}`}>
+              {driver.women_passengers_only ? "On: only women passengers are matched to you." : "Optional, for your own safety. Switch on any time."}
+            </span>
+          </span>
+          <Switch
+            id="women-only-toggle"
+            checked={driver.women_passengers_only}
+            disabled={womenOnly.isPending}
+            onCheckedChange={(checked) => womenOnly.mutate(checked)}
+            className="scale-125 data-[state=checked]:bg-night"
+          />
+        </label>
+      )}
+
       {ride.data ? (
         <DriverRide ride={ride.data} commissionPercent={commissionPercent} />
       ) : (
         <section className="rounded-3xl border bg-card p-5 shadow-card">
           <h2 className="text-xl font-bold">Ride requests near you</h2>
-          {!driver.is_online && <p className="mt-2 text-sm text-muted-foreground">Go online to see ride requests within 60 km of {driver.base_address}.</p>}
+          {!driver.is_online && <p className="mt-2 text-sm text-muted-foreground">Go online to get the nearest ride requests within 60 km of you.</p>}
           {driver.is_online && requests.isPending && <div className="mt-3 h-20 animate-pulse rounded-2xl bg-muted" />}
           {driver.is_online && requests.data?.length === 0 && (
-            <p className="mt-2 text-sm text-muted-foreground">No requests right now. Keep this screen open; new rides appear automatically.</p>
+            <p className="mt-2 text-sm text-muted-foreground">No requests right now. Keep this screen open; the nearest ride is assigned to you automatically.</p>
           )}
           <ul className="mt-3 grid gap-3">
             {driver.is_online &&
@@ -139,10 +188,11 @@ export function DriverDashboard({ driver }: { driver: Driver }) {
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-bold uppercase tracking-wide text-primary">{modeName(request.service_mode)}</p>
+                      {request.women_only && <SheBadge className="mt-1">Women Driver Only</SheBadge>}
                       <p className="mt-1 truncate text-sm font-semibold">{request.pickup_address}</p>
                       <p className="truncate text-sm text-muted-foreground">→ {request.drop_address}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {request.distance_km} km trip · pickup {request.pickup_distance_km} km from your base
+                        {request.distance_km} km trip · pickup {request.pickup_distance_km} km from you
                       </p>
                     </div>
                     <div className="text-right">

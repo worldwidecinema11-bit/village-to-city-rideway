@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LayoutDashboard, Lock } from "lucide-react";
 
 import { AdminDrivers } from "@/components/admin/AdminDrivers";
+import { AdminLive } from "@/components/admin/AdminLive";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { AdminPricing } from "@/components/admin/AdminPricing";
 import { AdminSafety } from "@/components/admin/AdminSafety";
@@ -50,12 +51,16 @@ function AdminPage() {
         </div>
       ) : (
         <Tabs defaultValue="overview" className="mt-5">
-          <TabsList className="grid h-auto w-full grid-cols-4 rounded-full p-1">
-            <TabsTrigger value="overview" className="rounded-full py-2">Overview</TabsTrigger>
-            <TabsTrigger value="drivers" className="rounded-full py-2">Drivers</TabsTrigger>
-            <TabsTrigger value="pricing" className="rounded-full py-2">Pricing</TabsTrigger>
-            <TabsTrigger value="safety" className="rounded-full py-2">SOS</TabsTrigger>
+          <TabsList className="grid h-auto w-full grid-cols-5 rounded-full p-1">
+            <TabsTrigger value="overview" className="rounded-full px-1 py-2 text-xs sm:text-sm">Overview</TabsTrigger>
+            <TabsTrigger value="live" className="rounded-full px-1 py-2 text-xs sm:text-sm">Live Rides</TabsTrigger>
+            <TabsTrigger value="drivers" className="rounded-full px-1 py-2 text-xs sm:text-sm">Drivers</TabsTrigger>
+            <TabsTrigger value="pricing" className="rounded-full px-1 py-2 text-xs sm:text-sm">Pricing</TabsTrigger>
+            <TabsTrigger value="safety" className="rounded-full px-1 py-2 text-xs sm:text-sm">SOS</TabsTrigger>
           </TabsList>
+          <TabsContent value="live" className="mt-5">
+            <AdminLive />
+          </TabsContent>
           <TabsContent value="overview" className="mt-5">
             <AdminOverview />
           </TabsContent>

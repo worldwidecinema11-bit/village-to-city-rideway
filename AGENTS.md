@@ -58,3 +58,5 @@ Common findings:
 - Signed-in data is read in the browser with `useQuery` + the Supabase client under RLS; only public data (pricing, settings) loads in route loaders. Why: SSR has no user session.
 - Driver documents are images only, locked by a trigger and storage policies once `drivers.submitted_at` is set or the driver is approved; drivers call `reopen_driver_application` to change them. Why: files must not be swapped after they were checked.
 - A ride's commission is fixed in `complete_ride` and moves only when payment is confirmed (`confirm_cash_payment` for cash). Why: online payments split at the gateway, so the wallet is charged only for cash.
+- Drivers send GPS only through `useDriverBroadcast` → `update_driver_location`, mounted once in `DriverDashboard`; rides are assigned by the `match_ride` trigger, not by the browser. Why: one location writer, and matching must not be client-controlled.
+- Any extra Leaflet map (such as `admin/LiveMapCanvas.tsx`) is a default export loaded with `lazy` behind `ClientOnly` and shares `components/leaflet-kit.ts`. Why: SSR evaluates imports.

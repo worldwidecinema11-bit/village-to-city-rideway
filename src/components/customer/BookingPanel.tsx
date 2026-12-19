@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowDownUp, Clock, Loader2, Route as RouteIcon, Wallet } from "lucide-react";
+import { ArrowDownUp, Clock, Loader2, Route as RouteIcon, ShieldCheck, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -8,6 +8,7 @@ import { z } from "zod";
 import { MapView } from "@/components/MapView";
 import { PlaceInput } from "@/components/PlaceInput";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/use-auth";
 import { useCurrency } from "@/hooks/use-currency";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,6 +37,7 @@ export function BookingPanel() {
   const [drop, setDrop] = useState<Place | null>(null);
   const [restored, setRestored] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [womenOnly, setWomenOnly] = useState(false);
 
   // Keep the trip while the visitor signs in.
   useEffect(() => {
@@ -93,6 +95,7 @@ export function BookingPanel() {
         _drop_lng: drop.lng,
         _distance_km: distanceKm,
         _currency: currency,
+        _women_only: womenOnly,
       });
       if (error) throw error;
     },
@@ -100,7 +103,8 @@ export function BookingPanel() {
       window.sessionStorage.removeItem(DRAFT_KEY);
       setPickup(null);
       setDrop(null);
-      toast.success("Ride requested. Finding a verified driver near you.");
+      toast.success(womenOnly ? "Ride requested. Finding a verified female driver near you." : "Ride requested. Finding the nearest verified driver.");
+      setWomenOnly(false);
       await queryClient.invalidateQueries({ queryKey: ["latest-ride"] });
       await queryClient.invalidateQueries({ queryKey: ["my-rides"] });
     },
@@ -221,6 +225,25 @@ export function BookingPanel() {
           })}
         </div>
       </div>
+
+      <label
+        htmlFor="she-ride-toggle"
+        aria-label="Women Driver Only (For Female Passengers)"
+        className={`grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl border-2 border-she p-4 shadow-card transition-colors sm:p-5 ${
+          womenOnly ? "bg-she-gradient text-she-foreground" : "bg-card"
+        }`}
+      >
+        <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${womenOnly ? "bg-she-foreground/20" : "bg-she-gradient text-she-foreground"}`}>
+          <ShieldCheck className="size-6" aria-hidden="true" />
+        </span>
+        <span className="min-w-0">
+          <span className="block font-display text-base font-extrabold sm:text-lg">Women Driver Only (For Female Passengers)</span>
+          <span className={`block text-sm ${womenOnly ? "text-she-foreground/85" : "text-muted-foreground"}`}>
+            {womenOnly ? "She-Ride is on: only a Verified Female Driver can take this ride." : "She-Ride: get matched only with a Verified Female Driver."}
+          </span>
+        </span>
+        <Switch id="she-ride-toggle" checked={womenOnly} onCheckedChange={setWomenOnly} className="scale-125 data-[state=checked]:bg-night data-[state=unchecked]:bg-she/30" />
+      </label>
 
       <div className="sticky bottom-24 z-20 rounded-3xl bg-night p-4 text-night-foreground shadow-card sm:static">
         {user && (

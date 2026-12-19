@@ -8,6 +8,7 @@ import { DriverAgreement } from "@/components/driver/DriverAgreement";
 import { DriverDashboard } from "@/components/driver/DriverDashboard";
 import { DriverDocs } from "@/components/driver/DriverDocs";
 import { DriverSignupForm } from "@/components/driver/DriverSignupForm";
+import { SheBadge } from "@/components/SheBadge";
 import { SignInCard } from "@/components/SignInCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -96,6 +97,7 @@ function DriverPage() {
               <p className="truncate text-sm text-muted-foreground">
                 {vehicleName(driver.data.vehicle_type)} · {driver.data.vehicle_plate} · {driver.data.base_address}
               </p>
+              {driver.data.gender === "female" && driver.data.status === "approved" && <SheBadge className="mt-1.5">Verified Female Driver</SheBadge>}
             </div>
             <StatusBadge status={driver.data.status} />
           </div>

@@ -28,6 +28,11 @@ const schema = z.object({
   ifsc: z.string().trim().max(15),
 });
 
+const GENDERS = [
+  { id: "male", label: "Male" },
+  { id: "female", label: "Female" },
+] as const;
+
 export function DriverSignupForm({ existing, onDone }: { existing?: Driver; onDone?: () => void }) {
   const queryClient = useQueryClient();
   const [fullName, setFullName] = useState(existing?.full_name ?? "");
@@ -45,6 +50,7 @@ export function DriverSignupForm({ existing, onDone }: { existing?: Driver; onDo
   const [upi, setUpi] = useState(existing?.upi_id ?? "");
   const [bankAccount, setBankAccount] = useState(existing?.bank_account ?? "");
   const [ifsc, setIfsc] = useState(existing?.bank_ifsc ?? "");
+  const [gender, setGender] = useState(existing?.gender === "male" || existing?.gender === "female" ? existing.gender : "");
   const [areaKind, setAreaKind] = useState(existing?.area_kind === "city" ? "city" : "village");
   const [base, setBase] = useState<Place | null>(
     existing ? { label: existing.base_address, lat: existing.base_lat, lng: existing.base_lng } : null,
@@ -53,10 +59,12 @@ export function DriverSignupForm({ existing, onDone }: { existing?: Driver; onDo
   const save = useMutation({
     mutationFn: async () => {
       const parsed = schema.safeParse({ fullName, phone, plate, model, fatherName, dob, emergency, villageCity, district, region, pincode, upi, bankAccount, ifsc });
+      if (!gender) throw new Error("Choose your gender: Male or Female");
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Check your details");
       if (!base) throw new Error("Choose your village or city from the list");
       if (!parsed.data.upi && !parsed.data.bankAccount) throw new Error("Enter your UPI ID or your bank account");
       const { error } = await supabase.rpc("register_driver", {
+        _gender: gender,
         _full_name: parsed.data.fullName,
         _phone: parsed.data.phone,
         _father_name: parsed.data.fatherName,
@@ -94,6 +102,29 @@ export function DriverSignupForm({ existing, onDone }: { existing?: Driver; onDo
 
   return (
     <form onSubmit={submit} className="grid gap-4 rounded-3xl border bg-card p-5 shadow-card">
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-medium">Gender</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {GENDERS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={gender === option.id}
+              onClick={() => setGender(option.id)}
+              className={`h-12 rounded-xl border-2 px-3 text-base font-bold ${
+                gender === option.id
+                  ? option.id === "female"
+                    ? "border-she bg-she-gradient text-she-foreground"
+                    : "border-primary bg-primary/10"
+                  : "border-border"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-xs text-muted-foreground">Must match your Aadhaar and selfie. Female drivers can take Women Driver Only rides once approved.</p>
+      </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="d-name">Full name</Label>

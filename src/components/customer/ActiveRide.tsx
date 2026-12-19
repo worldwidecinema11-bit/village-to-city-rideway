@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Phone, Share2, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { MapView } from "@/components/MapView";
+import { RideTracker } from "@/components/RideTracker";
+import { SheBadge } from "@/components/SheBadge";
 import { SosButton } from "@/components/SosButton";
 import {
   AlertDialog,
@@ -84,8 +85,6 @@ export function ActiveRide({ ride }: { ride: Ride }) {
     }
   };
 
-  const driverPoint = ride.driver_lat !== null && ride.driver_lng !== null ? { lat: ride.driver_lat, lng: ride.driver_lng } : null;
-
   return (
     <div className="grid gap-4">
       <div className="rounded-3xl bg-night-gradient p-5 text-night-foreground shadow-card">
@@ -105,8 +104,13 @@ export function ActiveRide({ ride }: { ride: Ride }) {
               <span className="relative size-4 rounded-full bg-primary-glow" />
             </span>
             <div>
-              <h2 className="text-xl font-extrabold">Finding a verified driver…</h2>
-              <p className="text-sm text-night-foreground/70">Nearby {vehicleName(ride.vehicle_type)} drivers can see your request.</p>
+              <h2 className="text-xl font-extrabold">{ride.women_only ? "Finding a verified female driver…" : "Finding the nearest driver…"}</h2>
+              <p className="text-sm text-night-foreground/70">
+                {ride.women_only
+                  ? `Only Verified Female ${vehicleName(ride.vehicle_type)} drivers can take this ride.`
+                  : `The nearest online ${vehicleName(ride.vehicle_type)} driver is assigned automatically.`}
+              </p>
+              {ride.women_only && <SheBadge className="mt-2">Women Driver Only</SheBadge>}
             </div>
           </div>
         )}
@@ -124,6 +128,7 @@ export function ActiveRide({ ride }: { ride: Ride }) {
               <span className="inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-success-foreground">
                 <BadgeCheck className="size-3.5" aria-hidden="true" /> Verified Driver
               </span>
+              {driver.data?.verified_female && <SheBadge className="ml-1.5">{ride.women_only ? "Female Driver Assigned" : "Verified Female Driver"}</SheBadge>}
               <p className="mt-1 truncate font-display text-lg font-bold">{driver.data?.full_name ?? "Your driver"}</p>
               <p className="truncate text-sm text-night-foreground/70">
                 {vehicleName(ride.vehicle_type)}
@@ -161,12 +166,7 @@ export function ActiveRide({ ride }: { ride: Ride }) {
         )}
       </div>
 
-      <MapView
-        className="h-60"
-        pickup={{ lat: ride.pickup_lat, lng: ride.pickup_lng }}
-        drop={{ lat: ride.drop_lat, lng: ride.drop_lng }}
-        driver={driverPoint}
-      />
+      <RideTracker ride={ride} mapClassName="h-64" />
 
       <div className="rounded-3xl border bg-card p-4 shadow-card">
         <dl className="grid gap-2 text-sm">

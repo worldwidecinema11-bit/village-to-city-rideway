@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BadgeCheck, Radio } from "lucide-react";
 
-import { MapView } from "@/components/MapView";
+import { RideTracker } from "@/components/RideTracker";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { modeName, vehicleName } from "@/lib/catalog";
@@ -37,7 +37,7 @@ function SharedTrip() {
   const trip = useQuery({
     queryKey: ["shared-trip", token],
     enabled: valid,
-    refetchInterval: 8000,
+    refetchInterval: 5000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_shared_trip", { _token: token });
       if (error) throw error;
@@ -83,12 +83,7 @@ function SharedTrip() {
               </div>
             )}
           </div>
-          <MapView
-            className="h-72"
-            pickup={{ lat: data.pickup_lat, lng: data.pickup_lng }}
-            drop={{ lat: data.drop_lat, lng: data.drop_lng }}
-            driver={data.driver_lat !== null && data.driver_lng !== null ? { lat: data.driver_lat, lng: data.driver_lng } : null}
-          />
+          <RideTracker ride={data} mapClassName="h-72" />
           <dl className="grid gap-2 rounded-3xl border bg-card p-4 text-sm shadow-card">
             <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5">
               <dt className="size-2.5 rounded-full bg-success" aria-label="Pickup" />
