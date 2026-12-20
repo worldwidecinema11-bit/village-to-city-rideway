@@ -135,6 +135,7 @@ export type Database = {
           phone: string
           pincode: string
           reviewed_at: string | null
+          service_range_km: number | null
           state: string
           status: Database["public"]["Enums"]["driver_status"]
           submitted_at: string | null
@@ -172,6 +173,7 @@ export type Database = {
           phone: string
           pincode?: string
           reviewed_at?: string | null
+          service_range_km?: number | null
           state?: string
           status?: Database["public"]["Enums"]["driver_status"]
           submitted_at?: string | null
@@ -208,6 +210,7 @@ export type Database = {
           phone?: string
           pincode?: string
           reviewed_at?: string | null
+          service_range_km?: number | null
           state?: string
           status?: Database["public"]["Enums"]["driver_status"]
           submitted_at?: string | null
@@ -355,6 +358,7 @@ export type Database = {
           driver_lat: number | null
           driver_lng: number | null
           driver_loc_at: string | null
+          driver_speed_kmh: number | null
           drop_address: string
           drop_lat: number
           drop_lng: number
@@ -393,6 +397,7 @@ export type Database = {
           driver_lat?: number | null
           driver_lng?: number | null
           driver_loc_at?: string | null
+          driver_speed_kmh?: number | null
           drop_address: string
           drop_lat: number
           drop_lng: number
@@ -430,6 +435,7 @@ export type Database = {
           driver_lat?: number | null
           driver_lng?: number | null
           driver_loc_at?: string | null
+          driver_speed_kmh?: number | null
           drop_address?: string
           drop_lat?: number
           drop_lng?: number
@@ -613,6 +619,7 @@ export type Database = {
         Args: { _driver_ok: boolean; _passenger_ok: boolean; _ride: string }
         Returns: undefined
       }
+      driver_today: { Args: { _since: string }; Returns: Json }
       get_ride_driver: {
         Args: { _ride: string }
         Returns: {
@@ -725,6 +732,7 @@ export type Database = {
         Returns: string
       }
       set_driver_online: { Args: { _online: boolean }; Returns: undefined }
+      set_driver_range: { Args: { _km: number }; Returns: undefined }
       set_driver_women_only: { Args: { _on: boolean }; Returns: undefined }
       start_ride: { Args: { _otp: string; _ride: string }; Returns: boolean }
       submit_driver_application: {
@@ -742,7 +750,7 @@ export type Database = {
         Returns: undefined
       }
       update_driver_location: {
-        Args: { _lat: number; _lng: number }
+        Args: { _lat: number; _lng: number; _speed_kmh?: number }
         Returns: undefined
       }
       update_ride_location: {
@@ -774,7 +782,7 @@ export type Database = {
         | "completed"
         | "cancelled"
       service_mode: "village_local" | "village_to_city" | "city_metro"
-      vehicle_type: "bike" | "mini" | "sedan" | "suv"
+      vehicle_type: "bike" | "auto" | "mini" | "sedan" | "suv"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -927,7 +935,7 @@ export const Constants = {
         "cancelled",
       ],
       service_mode: ["village_local", "village_to_city", "city_metro"],
-      vehicle_type: ["bike", "mini", "sedan", "suv"],
+      vehicle_type: ["bike", "auto", "mini", "sedan", "suv"],
     },
   },
 } as const

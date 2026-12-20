@@ -43,6 +43,20 @@
       "when": 1797568127783,
       "tag": "0005_live_tracking_nearest_driver",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797729437497,
+      "tag": "0006_auto_rickshaw_vehicle_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797729491807,
+      "tag": "0007_service_range_speed_earnings_auto",
+      "breakpoints": true
     }
   ]
 }
