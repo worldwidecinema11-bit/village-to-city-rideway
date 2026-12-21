@@ -20,3 +20,10 @@
 - [ ] In-app Quick Chat with 1-tap messages; Call Driver / Call Customer
 - [ ] Medical / Hospital Priority toggle; voice/sound alerts with mute
 - [ ] "Share App & Refer Friends" WhatsApp button on Customer and Driver home
+
+## Audit and upgrade (requested 21 Dec) — adds to the list above
+- [ ] Typo-tolerant, sound-alike place search with English + Telugu names (e.g. "Cheggaon (చెగ్గాం)"), results instantly from the built-in list
+- [ ] Quick pills under Pickup/Drop: Thallakothapet, Cheggaon, Velgatur, Jagtial, Mancherial, Karimnagar, Hyderabad
+- [ ] Voice mic to speak a place name; tap anywhere on the map to set Pickup/Drop
+- [ ] Loud ring alert for the driver when a nearby customer books
+- [ ] Referral codes + "Share on WhatsApp & Earn"; driver referral ₹50 wallet bonus after the referred driver's 1st ride; customer referral ₹15 coupon for both, valid only on rides above ₹150; referrals in Admin
